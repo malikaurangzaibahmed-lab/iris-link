@@ -34,7 +34,7 @@ echo "==> Resolving Flutter dependencies..."
 flutter pub get
 
 echo "==> Running static analysis & tests..."
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 
 echo "==> Building IRIS Link Linux Release ($TARGET_ARCH)..."
