@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -76,10 +75,15 @@ class _OnboardingDialogState extends State<OnboardingDialog> {
   bool _checkingPerms = false;
   bool _spotlightPeek = false;
 
-  bool get _isWindows => !kIsWeb && Platform.isWindows;
+  bool get _isWindows =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
   bool get _isDesktop =>
-      !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
-  bool get _isAndroid => !kIsWeb && Platform.isAndroid;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux ||
+          defaultTargetPlatform == TargetPlatform.macOS);
+  bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   static const int _totalSteps = 4;
 

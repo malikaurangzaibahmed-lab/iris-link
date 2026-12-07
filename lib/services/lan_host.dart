@@ -367,15 +367,16 @@ class LanHost extends ChangeNotifier {
 
     // Sync active + recent sessions so new phones/tablets have context immediately.
     for (final session in CollectionStore.instance.sessions.take(5).toList().reversed) {
-      if (socket.readyState != WebSocket.open) return;
-      _sendEnvelope(
+      if (!_sendEnvelope(
         socket,
         SyncEnvelope(
           type: SyncMessageType.sessionSync,
           sentAt: DateTime.now().toUtc(),
           session: session,
         ),
-      );
+      )) {
+        return;
+      }
     }
 
     // Stream queued items + active session items not yet known to THIS peer.
@@ -394,15 +395,16 @@ class LanHost extends ChangeNotifier {
       if (knownIds.contains(item.id)) continue;
       if (socket.readyState != WebSocket.open) break;
       final hydrated = await _hydrateImageBytes(item);
-      if (socket.readyState != WebSocket.open) break;
-      _sendEnvelope(
+      if (!_sendEnvelope(
         socket,
         SyncEnvelope(
           type: SyncMessageType.questionCreated,
           sentAt: DateTime.now().toUtc(),
           question: hydrated,
         ),
-      );
+      )) {
+        return;
+      }
     }
   }
 
@@ -606,9 +608,14 @@ class LanHost extends ChangeNotifier {
     return q;
   }
 
-  void _sendEnvelope(WebSocket socket, SyncEnvelope envelope) {
-    if (socket.readyState != WebSocket.open) return;
-    socket.add(jsonEncode(envelope.toJson()));
+  bool _sendEnvelope(WebSocket socket, SyncEnvelope envelope) {
+    if (socket.readyState != WebSocket.open) return false;
+    try {
+      socket.add(jsonEncode(envelope.toJson()));
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   bool broadcastSession(CollectionSession session) {
@@ -652,14 +659,9 @@ class LanHost extends ChangeNotifier {
     var delivered = 0;
     for (final socket in _peers.keys.toList(growable: false)) {
       if (socket == exclude) continue;
-      try {
-        if (socket.readyState != WebSocket.open) {
-          dead.add(socket);
-        } else {
-          _sendEnvelope(socket, envelope);
-          delivered++;
-        }
-      } catch (_) {
+      if (_sendEnvelope(socket, envelope)) {
+        delivered++;
+      } else {
         dead.add(socket);
       }
     }
