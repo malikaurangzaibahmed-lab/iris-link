@@ -1,0 +1,64 @@
+name: Build IRIS Link (Android APK, Windows & Linux)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: test -f android/gradlew || flutter create --platforms=android --org com.irislink --project-name iris_link .
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iris-link-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iris-link-windows-release
+          path: build/windows/x64/runner/Release/
+
+  linux-x64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install Linux desktop build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev g++
+      - run: flutter config --enable-linux-desktop
+      - run: bash linux/packaging/build_linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iris-link-linux-x64
+          path: |
+            build/linux/x64/release/bundle/
+            build/linux/dist/iris-link-linux-x64.tar.gz

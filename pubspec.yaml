@@ -1,0 +1,31 @@
+name: iris_link
+description: Windows-primary quiz/study collector and Android collection companion with ColorOS 17 Living Flow UI, noise-aware OCR, MCQ extraction, and LAN sync.
+publish_to: 'none'
+version: 0.5.0+5
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  web_socket_channel: ^3.0.3
+  uuid: ^4.5.1
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.0.1
+  shared_preferences: ^2.5.3
+  file_picker: ^8.1.7
+  google_mlkit_text_recognition: ^0.15.0
+  liquid_glass_widgets: ^1.24.0
+
+dependency_overrides:
+  shared_preferences_android: '>=2.4.0 <2.5.0'
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

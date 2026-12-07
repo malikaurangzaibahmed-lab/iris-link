@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=IRIS Link
+GenericName=Quiz & Study Capture Companion
+Comment=ColorOS 17 Desktop Collector with Tesseract OCR, LAN Sync, and Android Companion Link
+Exec=iris_link %F
+Icon=com.irislink.iris_link
+Terminal=false
+Categories=Education;Utility;Office;
+Keywords=OCR;Study;Quiz;Scanner;Companion;
+StartupWMClass=com.irislink.iris_link
+StartupNotify=true
